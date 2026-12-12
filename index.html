@@ -33,21 +33,47 @@
   h1{display:flex;align-items:center;gap:12px;font-size:1.35rem;color:var(--ink);margin-bottom:8px;font-weight:600}
   .sub{color:var(--slate);margin-bottom:16px;font-size:.95rem}
   
-  /* ปรับแต่ง input และ select */
-  input, select{
-    width:100%;padding:12px 14px;border:1px solid #d3dcf0;border-radius:12px;font-size:1rem;margin-bottom:10px;
-    font-family:inherit;color:var(--ink);background:#fff;
+  /* ===== Tab Menu Styles ===== */
+  .tabs-wrap {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin-bottom: 16px;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+    -webkit-overflow-scrolling: touch;
   }
-  input:focus, select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 4px rgba(59,99,217,.18)}
+  .tabs-wrap::-webkit-scrollbar { height: 5px; }
+  .tabs-wrap::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 5px; }
   
-  button{
-    background:linear-gradient(135deg,#6f93f0 0%,#3b63d9 55%,#1e3f9e 100%);color:#fff;border:none;padding:12px 24px;
-    border-radius:12px;font-size:1rem;font-weight:600;cursor:pointer;font-family:inherit;width:100%;letter-spacing:.02em;
-    box-shadow:0 1px 2px rgba(30,50,110,.3),0 6px 14px rgba(47,85,201,.28),inset 0 1px 0 rgba(255,255,255,.35);
+  .tab-btn {
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid #d3dcf0;
+    background: #fff;
+    color: var(--slate);
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+    font-family: inherit;
   }
-  button:hover{filter:brightness(1.05)}
-  button:disabled{opacity:.6;cursor:not-allowed}
-  .error{color:var(--neg);font-size:.9rem;margin-top:8px;min-height:20px}
+  .tab-btn:hover {
+    background: var(--cream);
+    border-color: var(--acc-soft);
+    color: var(--acc-deep);
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #6f93f0 0%, #3b63d9 55%, #1e3f9e 100%);
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 4px 12px rgba(59,99,217,.3);
+  }
+  /* =========================== */
+
+  .error{color:var(--neg);font-size:.9rem;margin-top:8px;min-height:20px;text-align:center}
   .hidden{display:none!important}
 
   .book-header{
@@ -74,8 +100,9 @@
   @keyframes spin{to{transform:rotate(360deg)}}
 
   @media (max-width:768px){
-    body{padding:8px}
-    .card{padding:12px}
+    body{padding:12px 8px}
+    .card{padding:16px}
+    .tabs-wrap { margin-bottom: 12px; }
     table{font-size:.8rem;table-layout:fixed;width:100%}
     th{white-space:normal;text-align:center;vertical-align:middle;padding:8px 2px;font-size:.72rem;line-height:1.2}
     td{padding:9px 2px;text-align:center;vertical-align:middle;font-size:.8rem}
@@ -91,6 +118,7 @@
     body{background:#fff;padding:0}
     .card{box-shadow:none;border:none;padding:0}
     .table-wrap{max-height:none;overflow:visible}
+    .tabs-wrap { display: none; }
   }
 </style>
 </head>
@@ -100,25 +128,25 @@
 </svg>
 
 <div class="container">
-  <!-- หน้าแรก: เปลี่ยนจาก Input เป็น Select -->
-  <div id="loginView" class="card hidden">
+  
+  <!-- ส่วนหัว และ เมนู Tab -->
+  <div class="card">
     <h1><span class="app-icon"><svg class="ico"><use href="#i-book"/></svg></span>สมุดทะเบียน</h1>
-    <p class="sub">เลือกชื่อทะเบียนที่ต้องการดูข้อมูล</p>
-    <form id="loginForm" autocomplete="on">
-      <select id="nameSelect" required>
-        <option value="">-- กำลังโหลดรายชื่อทะเบียน... --</option>
-      </select>
-      <button id="loginBtn" type="submit">ดูทะเบียน</button>
-    </form>
-    <div id="loginError" class="error"></div>
+    <p class="sub">เลือกทะเบียนที่ต้องการดูข้อมูล</p>
+    
+    <!-- กล่องสำหรับใส่ปุ่ม Tab -->
+    <div id="tabContainer" class="tabs-wrap hidden"></div>
+    
+    <div id="menuError" class="error"></div>
   </div>
 
+  <!-- ส่วนแสดงผลข้อมูล -->
   <div id="loadingView" class="card hidden">
     <div class="loading"><div class="spinner"></div><p style="margin-top:12px">กำลังโหลด...</p></div>
   </div>
 
   <div id="dataView" class="hidden">
-    <div class="card">
+    <div class="card" style="padding-top: 16px;">
       <div class="book-header">
         <h2 id="registerTitle">สมุดทะเบียน</h2>
         <p id="orgName"></p>
@@ -140,6 +168,7 @@
       </div>
     </div>
   </div>
+
 </div>
 
 <script>
@@ -160,7 +189,6 @@ function fmtDate(d){
   return m[3]+'/'+m[2]+'/'+y;
 }
 
-function show(id){['loginView','loadingView','dataView'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
 function escapeHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 /* ฟังก์ชันกลางสำหรับยิง API */
@@ -190,21 +218,69 @@ function apiCall(params) {
   });
 }
 
+/* สร้างรายการ Tab */
+function renderTabs(registers) {
+  const container = $('tabContainer');
+  container.innerHTML = '';
+  
+  if (!registers || registers.length === 0) {
+    container.innerHTML = '<span style="color:var(--slate);">ยังไม่มีทะเบียนในระบบ</span>';
+    container.classList.remove('hidden');
+    return;
+  }
+
+  registers.forEach(name => {
+    const btn = document.createElement('button');
+    btn.className = 'tab-btn';
+    btn.textContent = name;
+    btn.onclick = () => selectTab(name);
+    btn.id = 'tab-' + name;
+    container.appendChild(btn);
+  });
+  
+  container.classList.remove('hidden');
+}
+
+/* เมื่อคลิกเลือก Tab */
+function selectTab(name) {
+  // ลบ class active ออกจากทุกปุ่ม
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+  
+  // ใส่ class active ให้ปุ่มที่ถูกคลิก
+  const activeBtn = $('tab-' + name);
+  if (activeBtn) {
+    activeBtn.classList.add('active');
+    // เลื่อน Tab ที่เลือกให้อยู่ตรงกลางหน้าจอ (กรณีมีหลายแท็บ)
+    activeBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  }
+
+  // อัปเดต URL ให้จำทะเบียนที่เลือกไว้ (แชร์ลิงก์ได้)
+  const newUrl = window.location.protocol + "//" + window.location.host + window.location.pathname + '?name=' + encodeURIComponent(name);
+  window.history.replaceState({path: newUrl}, '', newUrl);
+
+  // โหลดข้อมูล
+  loadData(name);
+}
+
 /* ดึงข้อมูลตาราง */
 async function loadData(name){
-  show('loadingView');
+  $('dataView').classList.add('hidden');
+  $('loadingView').classList.remove('hidden');
+
   try {
     const data = await apiCall({ action: 'viewRegister', name: name });
+    
     if(!data || !data.ok){
-      show('loginView');
-      $('loginError').textContent = (data && data.error) || 'ไม่พบข้อมูล';
+      alert((data && data.error) || 'ไม่พบข้อมูล');
+      $('loadingView').classList.add('hidden');
     } else {
       renderRegister(data.data);
-      show('dataView');
+      $('loadingView').classList.add('hidden');
+      $('dataView').classList.remove('hidden');
     }
   } catch (err) {
-    show('loginView');
-    $('loginError').textContent = err.message;
+    alert(err.message);
+    $('loadingView').classList.add('hidden');
   }
 }
 
@@ -230,42 +306,34 @@ function renderRegister(d){
       tbody.appendChild(tr);
     });
   }
+  // เลื่อนลงไปที่แถวล่าสุด
   setTimeout(()=>{const w=$('tableWrap');if(w)w.scrollTop=w.scrollHeight;},150);
 }
 
-$('loginForm').addEventListener('submit',e=>{
-  e.preventDefault();
-  const name=$('nameSelect').value;
-  if(!name)return $('loginError').textContent='กรุณาเลือกทะเบียน';
-  $('loginError').textContent='';
-  loadData(name);
-});
-
 /* เริ่มต้นโหลดหน้า */
 window.addEventListener('DOMContentLoaded', async ()=>{
-  const nameFromUrl = new URLSearchParams(window.location.search).get('name');
-  
-  // ถ้าลิงก์มี ?name=... มาให้โหลดหน้านั้นเลย
-  if(nameFromUrl){
-    loadData(nameFromUrl);
-    return;
-  }
-
-  // ถ้าไม่มี ให้โหลดรายชื่อทะเบียนมาแสดงใน Select
-  show('loginView');
   try {
+    // 1. ดึงรายชื่อทะเบียนทั้งหมดมาสร้างเป็น Tab
     const res = await apiCall({ action: 'getPublicRegisters' });
-    const select = $('nameSelect');
     
-    if (res.ok && res.data && res.data.length > 0) {
-      select.innerHTML = '<option value="">-- เลือกทะเบียน --</option>' +
-        res.data.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
+    if (res.ok && res.data) {
+      renderTabs(res.data);
+
+      // 2. เช็คว่ามีการแนบลิงก์ ?name=... มาหรือไม่
+      const nameFromUrl = new URLSearchParams(window.location.search).get('name');
+      
+      if (nameFromUrl && res.data.includes(nameFromUrl)) {
+        // ถ้ามีชื่อในลิงก์ ให้เลือก Tab นั้นเลย
+        selectTab(nameFromUrl);
+      } else if (res.data.length > 0) {
+        // ถ้าไม่มีลิงก์ ให้เลือก Tab แรกอัตโนมัติ
+        selectTab(res.data[0]);
+      }
     } else {
-      select.innerHTML = '<option value="">-- ไม่มีทะเบียนในระบบ --</option>';
+      $('menuError').textContent = (res && res.error) || 'ไม่สามารถโหลดรายชื่อทะเบียนได้';
     }
   } catch (err) {
-    $('loginError').textContent = err.message;
-    $('nameSelect').innerHTML = '<option value="">-- โหลดข้อมูลไม่สำเร็จ --</option>';
+    $('menuError').textContent = err.message;
   }
 });
 </script>
