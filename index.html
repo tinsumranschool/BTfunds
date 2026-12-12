@@ -32,11 +32,14 @@
   .app-icon .ico{width:22px;height:22px;vertical-align:0}
   h1{display:flex;align-items:center;gap:12px;font-size:1.35rem;color:var(--ink);margin-bottom:8px;font-weight:600}
   .sub{color:var(--slate);margin-bottom:16px;font-size:.95rem}
-  input{
+  
+  /* ปรับแต่ง input และ select */
+  input, select{
     width:100%;padding:12px 14px;border:1px solid #d3dcf0;border-radius:12px;font-size:1rem;margin-bottom:10px;
     font-family:inherit;color:var(--ink);background:#fff;
   }
-  input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 4px rgba(59,99,217,.18)}
+  input:focus, select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 4px rgba(59,99,217,.18)}
+  
   button{
     background:linear-gradient(135deg,#6f93f0 0%,#3b63d9 55%,#1e3f9e 100%);color:#fff;border:none;padding:12px 24px;
     border-radius:12px;font-size:1rem;font-weight:600;cursor:pointer;font-family:inherit;width:100%;letter-spacing:.02em;
@@ -97,11 +100,14 @@
 </svg>
 
 <div class="container">
+  <!-- หน้าแรก: เปลี่ยนจาก Input เป็น Select -->
   <div id="loginView" class="card hidden">
     <h1><span class="app-icon"><svg class="ico"><use href="#i-book"/></svg></span>สมุดทะเบียน</h1>
-    <p class="sub">พิมพ์ชื่อทะเบียนให้ตรงกับในระบบ</p>
+    <p class="sub">เลือกชื่อทะเบียนที่ต้องการดูข้อมูล</p>
     <form id="loginForm" autocomplete="on">
-      <input id="nameInput" type="text" placeholder="ชื่อทะเบียน" autocomplete="off" required>
+      <select id="nameSelect" required>
+        <option value="">-- กำลังโหลดรายชื่อทะเบียน... --</option>
+      </select>
       <button id="loginBtn" type="submit">ดูทะเบียน</button>
     </form>
     <div id="loginError" class="error"></div>
@@ -137,7 +143,7 @@
 </div>
 
 <script>
-/* วาง URL (ลงท้าย /exec) ของ Apps Script ที่ Deploy จาก Code.gs */
+/* ลิงก์ API ของคุณ */
 const API_URL = 'https://script.google.com/macros/s/AKfycbxZEXku9m-bcl2eAB21izMVChe0jUYtXIkjufW9Qy4FPiuD2qO-KogEgibj1B0aMrwf/exec';
 
 function $(id){return document.getElementById(id);}
@@ -146,7 +152,6 @@ function fmt(n){
   return (Number(n)||0).toLocaleString('th-TH',{minimumFractionDigits:0,maximumFractionDigits:2});
 }
 
-// แสดงวันที่เป็น พ.ศ. 2 หลัก
 function fmtDate(d){
   if(!d)return '';
   const m=String(d).match(/^(\d{4})-(\d{2})-(\d{2})/);
@@ -158,36 +163,49 @@ function fmtDate(d){
 function show(id){['loginView','loadingView','dataView'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
 function escapeHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
-function loadData(name){
-  if(API_URL.indexOf('PASTE_')===0){
-    show('loginView');
-    $('loginError').textContent='ยังไม่ได้ตั้งค่า API_URL ในไฟล์ (วาง URL ของ Apps Script)';
-    return;
-  }
+/* ฟังก์ชันกลางสำหรับยิง API */
+function apiCall(params) {
+  return new Promise((resolve, reject) => {
+    if(API_URL.indexOf('PASTE_')===0){
+       reject(new Error('ยังไม่ได้ตั้งค่า API_URL ในไฟล์'));
+       return;
+    }
+    const callbackName = 'jsonp_cb_' + Math.round(1e9 * Math.random());
+    const script = document.createElement('script');
+    const cleanup = () => {
+      delete window[callbackName];
+      if (script.parentNode) script.parentNode.removeChild(script);
+    };
+    window[callbackName] = (data) => {
+      cleanup();
+      resolve(data);
+    };
+    script.onerror = () => {
+      cleanup();
+      reject(new Error('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้'));
+    };
+    const q = Object.assign({}, params, { callback: callbackName, t: Date.now() });
+    script.src = API_URL + '?' + Object.keys(q).map(k => encodeURIComponent(k) + '=' + encodeURIComponent(q[k] == null ? '' : q[k])).join('&');
+    document.body.appendChild(script);
+  });
+}
+
+/* ดึงข้อมูลตาราง */
+async function loadData(name){
   show('loadingView');
-  const callbackName='jsonp_cb_'+Math.round(1e9*Math.random());
-  const script=document.createElement('script');
-  const cleanup=function(){
-    delete window[callbackName];
-    if(script.parentNode)script.parentNode.removeChild(script);
-  };
-  window[callbackName]=function(data){
-    cleanup();
-    if(!data||!data.ok){
+  try {
+    const data = await apiCall({ action: 'viewRegister', name: name });
+    if(!data || !data.ok){
       show('loginView');
-      $('loginError').textContent=(data&&data.error)||'ไม่พบข้อมูล';
-    }else{
+      $('loginError').textContent = (data && data.error) || 'ไม่พบข้อมูล';
+    } else {
       renderRegister(data.data);
       show('dataView');
     }
-  };
-  script.src=API_URL+'?action=viewRegister&name='+encodeURIComponent(name)+'&callback='+callbackName+'&t='+Date.now();
-  script.onerror=function(){
-    cleanup();
+  } catch (err) {
     show('loginView');
-    $('loginError').textContent='ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้';
-  };
-  document.body.appendChild(script);
+    $('loginError').textContent = err.message;
+  }
 }
 
 function renderRegister(d){
@@ -212,21 +230,43 @@ function renderRegister(d){
       tbody.appendChild(tr);
     });
   }
-  // เลื่อนลงไปที่แถวล่าสุด
   setTimeout(()=>{const w=$('tableWrap');if(w)w.scrollTop=w.scrollHeight;},150);
 }
 
 $('loginForm').addEventListener('submit',e=>{
   e.preventDefault();
-  const name=$('nameInput').value.trim();
-  if(!name)return $('loginError').textContent='กรุณาพิมพ์ชื่อทะเบียน';
+  const name=$('nameSelect').value;
+  if(!name)return $('loginError').textContent='กรุณาเลือกทะเบียน';
   $('loginError').textContent='';
   loadData(name);
 });
 
-window.addEventListener('DOMContentLoaded',()=>{
-  const nameFromUrl=new URLSearchParams(window.location.search).get('name');
-  if(nameFromUrl){loadData(nameFromUrl);}else{show('loginView');}
+/* เริ่มต้นโหลดหน้า */
+window.addEventListener('DOMContentLoaded', async ()=>{
+  const nameFromUrl = new URLSearchParams(window.location.search).get('name');
+  
+  // ถ้าลิงก์มี ?name=... มาให้โหลดหน้านั้นเลย
+  if(nameFromUrl){
+    loadData(nameFromUrl);
+    return;
+  }
+
+  // ถ้าไม่มี ให้โหลดรายชื่อทะเบียนมาแสดงใน Select
+  show('loginView');
+  try {
+    const res = await apiCall({ action: 'getPublicRegisters' });
+    const select = $('nameSelect');
+    
+    if (res.ok && res.data && res.data.length > 0) {
+      select.innerHTML = '<option value="">-- เลือกทะเบียน --</option>' +
+        res.data.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
+    } else {
+      select.innerHTML = '<option value="">-- ไม่มีทะเบียนในระบบ --</option>';
+    }
+  } catch (err) {
+    $('loginError').textContent = err.message;
+    $('nameSelect').innerHTML = '<option value="">-- โหลดข้อมูลไม่สำเร็จ --</option>';
+  }
 });
 </script>
 </body>
