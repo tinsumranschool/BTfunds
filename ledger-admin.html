@@ -509,28 +509,104 @@
   .modal-head .icon-btn{margin-left:8px}
   .modal-box input{font-size:1.1rem;padding:12px 14px;min-height:48px;border-radius:12px;margin-bottom:6px}
   .reg-err{color:var(--neg);font-size:.9rem;min-height:1.3em}
+
+  /* ช่องวันที่: กว้างพอให้เห็น วัน/เดือน/ปี ครบ */
+  @media (min-width:701px){
+    .form-group-row{grid-template-columns:minmax(220px,1.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr)}
+    .form-group-row input[type=date]{width:100%;padding-left:12px;padding-right:10px}
+  }
+
+  /* ================= ธีม Midnight & Champagne (สี/เงาเท่านั้น) ================= */
+  :root{
+    --ink:#111a2e; --ink-2:#243049; --slate:#55607a; --mute:#857a63;
+    --line:#e8dfcb; --line-2:#f1ebdd; --cream:#fbf8f1;
+    --navy:#0e1730; --navy-2:#1b2a4e;
+    --champ:#e9d3a0; --gold:#a8843f; --gold-2:#b8944f; --gold-soft:#d9c28c; --gold-deep:#80621f;
+    --gold-grad:linear-gradient(135deg,#f6e7bd 0%,#d3b065 45%,#a47d32 100%);
+    --navy-grad:linear-gradient(145deg,#22345f 0%,#111c3a 55%,#0a1124 100%);
+  }
+  body{background:
+      radial-gradient(900px 420px at 85% -120px,rgba(211,176,101,.22),transparent 70%),
+      radial-gradient(900px 500px at 0% 110%,rgba(27,42,78,.10),transparent 70%),
+      linear-gradient(180deg,#fdfcf9 0%,#f3eee3 100%);
+    background-attachment:fixed}
+  .card{border-color:var(--line);
+    box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(17,26,46,.05),0 16px 38px -14px rgba(17,26,46,.20)}
+
+  /* การ์ดเลือกทะเบียน: น้ำเงินเข้มขอบทอง */
+  .pick-card{background:var(--navy-grad);border-color:rgba(233,211,160,.45);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 18px 36px -14px rgba(10,17,36,.55)}
+  .pick-card .lbl,.pick-card .lbl .ico{color:var(--champ)}
+  .app-icon.ig{background:var(--gold-grad);color:var(--navy);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 8px 18px rgba(0,0,0,.35)}
+  .app-icon.green,.app-icon.fb{background:var(--navy-grad);color:var(--champ);
+    box-shadow:inset 0 0 0 1px rgba(233,211,160,.5),0 4px 10px rgba(17,26,46,.22)}
+  .lbl .cnt{background:var(--gold-grad);color:var(--navy)}
+  .pick-card .add-reg{background:transparent!important;color:var(--champ);border-color:rgba(233,211,160,.55);box-shadow:none}
+  .pick-card .add-reg .ico{color:var(--champ)}
+  .pick-card .add-reg:hover{background:rgba(233,211,160,.14)!important;border-color:var(--champ)}
+  .wheel,#wheelS{--wbg:#131f3d;background:var(--wbg);border-color:rgba(233,211,160,.22)}
+  .wheel::before{background:linear-gradient(var(--wbg) 10%,rgba(19,31,61,0))}
+  .wheel::after{background:linear-gradient(rgba(19,31,61,0),var(--wbg) 90%)}
+  .wheel-hl,#wheelS .wheel-hl{background:linear-gradient(90deg,rgba(233,211,160,.08),rgba(233,211,160,.22),rgba(233,211,160,.08));
+    border-color:var(--gold-soft);box-shadow:0 0 18px rgba(233,211,160,.18)}
+  .wheel-item{color:#fbf4e2;letter-spacing:.02em}
+
+  /* ฟอร์ม */
+  h2,#txTitle,#formTitle{color:var(--ink)}
+  #formTitle .ico{color:var(--gold)}
+  .form-box{background:linear-gradient(180deg,#fdfbf6,#f8f3e7);border-color:var(--line);box-shadow:inset 0 1px 0 #fff}
+  .form-box.editing{background:#fff3d9;border-color:#d6ae55}
+  input,select,#addDate,#addDeposit,#addWithdraw{border-color:#ded3ba;box-shadow:inset 0 1px 2px rgba(90,70,30,.06)}
+  input:focus,select:focus,#addDate:focus{border-color:var(--gold-2);box-shadow:0 0 0 4px rgba(184,148,79,.22)}
+  input::placeholder{color:#b6ab92}
+
+  /* ปุ่ม */
+  .login-box button{background:var(--navy-grad);color:var(--champ);
+    box-shadow:inset 0 0 0 1px rgba(233,211,160,.55),0 10px 22px -8px rgba(10,17,36,.55)}
+  .btn-gray{background:#fff;color:var(--ink-2);border-color:var(--gold-soft)}
+  .btn-gray:hover{background:var(--cream)}
+  #saveBtn,.modal-box button:not(.icon-btn):not(.btn-gray){background:var(--navy-grad);color:var(--champ)}
+  .icon-btn.btn-fb,.icon-btn.btn-red{border-color:var(--line);box-shadow:0 2px 6px rgba(90,70,30,.10)}
+  .icon-btn.btn-fb{color:var(--gold-deep)}
+  .icon-btn.btn-red{color:#a5313f}
+  .icon-btn.btn-fb:hover{background:var(--navy);border-color:var(--navy);color:var(--champ)}
+  .icon-btn.btn-red:hover{background:#a5313f;border-color:#a5313f;color:#fff}
+
+  /* ตาราง */
+  .table-wrap{border-color:var(--line);box-shadow:0 8px 22px -14px rgba(17,26,46,.25)}
+  th{background:var(--navy-2);color:var(--champ);border-bottom-color:var(--gold-2)}
+  td{border-bottom-color:var(--line-2)}
+  tbody tr:nth-child(odd){background:#fff}
+  tbody tr:nth-child(even){background:#fdfbf6}
+  tbody tr:hover{background:#faf3e0}
+
+  .status-info{background:#f8f1de;color:var(--gold-deep);border-color:var(--gold-soft)}
+  .modal{background:rgba(10,17,36,.55)}
+  .modal-box{border-color:var(--gold-soft);box-shadow:0 30px 70px rgba(10,17,36,.45)}
+  #cuteArt .scene-svg{filter:sepia(1) saturate(1.25) hue-rotate(-6deg)}
 </style>
 </head>
 <body>
 
 <!-- ชุดไอคอน SVG -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10" width="15" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14.500v2.500"/></g></symbol>
   <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></symbol>
   <symbol id="i-bank" viewBox="0 0 24 24"><path d="M4 10v7h3v-7H4zm6 0v7h3v-7h-3zM2 22h19v-3H2v3zm14-12v7h3v-7h-3zm-4.5-9L2 6v2h19V6l-9.5-5z"/></symbol>
   <symbol id="i-person" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></symbol>
-  <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></symbol>
-  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></symbol>
-  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></symbol>
-  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></symbol>
-  <symbol id="i-close" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></symbol>
-  <symbol id="i-ok" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></symbol>
-  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></symbol>
-  <symbol id="i-clock" viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.500 6h.01M4.500 12h.01M4.500 18h.01" stroke-width="2.800"/></g></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></g></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.500L16 4.500a2.100 2.100 0 0 1 3 3L8 18.500zM14 6.500l3.500 3.500"/></g></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.500 7V4.500h5V7M6 7l1 13h10l1-13M10 11v5M14 11v5"/></g></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.500l4.500 4.500L19 7.500"/></g></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></g></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.500l3 3 5-6"/></g></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.500v5.500M12 16.500h.01"/></g></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/></g></symbol>
   <symbol id="i-enter" viewBox="0 0 24 24"><path d="M19 7v4H5.83l3.58-3.59L8 6l-6 6 6 6 1.41-1.41L5.83 13H21V7z"/></symbol>
-  <symbol id="i-login" viewBox="0 0 24 24"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></symbol>
-  <symbol id="i-book" viewBox="0 0 24 24"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></symbol>
+  <symbol id="i-login" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M4 12h11M11 8l4 4-4 4"/></g></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19V5.500A2.500 2.500 0 0 1 7.500 3H19v15H7.500a2.500 2.500 0 0 0 0 5H19v-5M12 3v8l2.500-1.800L17 11V3"/></g></symbol>
 </svg>
 
 <div class="container">
@@ -1282,7 +1358,7 @@ function saveTransaction(){
   const parts=[];
   if(deposit)parts.push('รับ '+deposit+' บาท');
   if(withdraw)parts.push('จ่าย '+withdraw+' บาท');
-  const say=currentTabName+' '+(isEdit?'แก้ไข ':'')+parts.join(' ');
+  const say=currentTabName+' '+(isEdit?'แก้ไข ':'')+parts.join(' ')+(note?' หมายเหตุ '+note:'');
   primeSpeech();
   resetForm(true);
   setStatus('กำลังบันทึกลงชีต...','info');
