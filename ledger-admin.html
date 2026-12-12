@@ -103,6 +103,9 @@
   .acts{display:flex;gap:.45em}
   table .icon-btn{width:30px;height:30px}
 
+  /* คอลัมน์หมายเหตุ ให้ตัดบรรทัดได้ */
+  .c-note { white-space: normal !important; word-break: break-word; min-width: 120px; max-width: 250px; }
+
   .pick-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
   .lbl{display:flex;align-items:center;gap:5px;font-size:0.8rem;color:var(--text-muted);margin-bottom:6px;text-align:left;font-weight:600}
   .lbl .cnt{margin-left:auto;background:#e0f2fe;color:#075985;border-radius:10px;padding:1px 8px;font-size:.72rem}
@@ -157,9 +160,10 @@
   input,select{min-width:0;max-width:100%}
   .pick-row>div{min-width:0}
 
+  /* ปรับ Grid ให้เรียง 4 ช่องในแถวเดียว (วันที่, รับ, จ่าย, หมายเหตุ) */
   .form-group-row {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-columns: 140px 1fr 1fr 1.5fr;
     gap: 10px;
     margin-bottom: 16px;
   }
@@ -201,7 +205,7 @@
   .bar3 { animation-delay: 0.6s; }
   .arrow-anim { animation: bounceArrow 1.5s ease-in-out infinite; }
 
-  /* --- ล็อกให้เห็นทั้งหมดในหน้าจอเดียว (ทุกอุปกรณ์) --- */
+  /* --- ล็อกให้เห็นทั้งหมดในหน้าจอเดียว --- */
   html, body{height:100%;height:100dvh;overflow:hidden;position:fixed;inset:0;width:100%;overscroll-behavior:none}
   .container{height:100%;display:flex;flex-direction:column;overflow:hidden;padding:10px}
   .login-box{margin:auto;max-height:100%;overflow-y:auto;width:100%}
@@ -287,31 +291,38 @@
     .wheel-item{font-size:.85rem;padding:0 6px}
     .lbl{font-size:.7rem;margin-bottom:3px}
 
-    .form-group-row { display: block; margin-bottom: 4px; }
-    .form-col-date { display: block; margin-bottom: 4px; }
-    .form-col-money { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 4px; }
+    /* มือถือ: วันที่เต็มบรรทัด / รับ+จ่าย ครึ่งบรรทัด / หมายเหตุเต็มบรรทัด */
+    .form-group-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 4px; }
+    .form-col-date { display: block; width: 100%; }
+    .form-col-money { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; width: 100%; }
+    .form-col-money > div:nth-child(3) { grid-column: span 2; }
     .form-group-row input { margin-bottom: 4px; }
+
     #saveBtn{flex:1;width:100%;margin-top:2px}
 
     .table-wrap{
       flex: 0 0 auto;
       min-height: 0;
       overflow-y: auto;
-      overflow-x: hidden;
+      overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       border: 1px solid var(--border-color);
       border-radius: 8px;
       margin-top: 4px;
     }
-    table{table-layout:fixed;width:100%;font-size:11px}
+    table{table-layout:fixed;width:100%;font-size:11px;min-width: 550px;}
     th,td{padding:5px 2px;white-space:normal;text-align:center;word-break:break-word}
 
-    th:nth-child(1),td:nth-child(1){width:20%;white-space:nowrap;font-size:10px;}
-    th:nth-child(2),td:nth-child(2){width:17%}
-    th:nth-child(3),td:nth-child(3){width:15%}
-    th:nth-child(4),td:nth-child(4){width:15%}
-    th:nth-child(5),td:nth-child(5){width:17%}
-    th:nth-child(6),td:nth-child(6){width:16%}
+    /* ปรับความกว้างคอลัมน์ใหม่ให้รับกับ 7 คอลัมน์ */
+    th:nth-child(1),td:nth-child(1){width:15%;white-space:nowrap;font-size:10px;}
+    th:nth-child(2),td:nth-child(2){width:14%}
+    th:nth-child(3),td:nth-child(3){width:12%}
+    th:nth-child(4),td:nth-child(4){width:12%}
+    th:nth-child(5),td:nth-child(5){width:15%}
+    th:nth-child(6),td:nth-child(6){width:20%} /* หมายเหตุ */
+    th:nth-child(7),td:nth-child(7){width:12%} /* จัดการ */
+
+    .c-note { max-width: none; font-size: 10px; color: #64748b; }
 
     .acts{justify-content:center;gap:4px}
     table .icon-btn{width:24px;height:24px;min-height:0}
@@ -438,7 +449,7 @@
 
   #cuteArt{background:none;opacity:1}
   .scene-svg{opacity:.97}
-  /* ================= ขยายให้ใหญ่ขึ้นบนหน้าจอคอม (ปรับตามความสูงจอ) ================= */
+  /* ================= ขยายให้ใหญ่ขึ้นบนหน้าจอคอม ================= */
   @media (min-width:701px){
     .container{padding:clamp(8px,1.6vh,16px) 20px}
     #adminView > .card{padding:clamp(6px,1.3vh,14px) 22px;margin-bottom:clamp(5px,1vh,10px)}
@@ -534,7 +545,6 @@
     <div class="card pick-card">
       <span class="app-icon ig" title="ระบบทะเบียน"><svg class="ico"><use href="#i-book"/></svg></span>
 
-      <!-- select ซ่อนไว้ ใช้เป็นตัวเก็บค่าที่เลือก (วงล้อจะซิงก์กับตัวนี้) -->
       <select id="regSelect" class="hidden" tabindex="-1" aria-hidden="true"></select>
 
       <div class="pick-row">
@@ -558,6 +568,7 @@
       <div id="formBox" class="form-box">
         <h3 id="formTitle"></h3>
 
+        <!-- ฟอร์มกรอกข้อมูล 4 ช่องเรียงกัน -->
         <div class="form-group-row">
           <div class="form-col-date">
             <label class="lbl" for="addDate">วันที่</label>
@@ -565,12 +576,16 @@
           </div>
           <div class="form-col-money">
             <div>
-              <label class="lbl" for="addDeposit">ฝาก (บาท)</label>
+              <label class="lbl" for="addDeposit">รับ (บาท)</label>
               <input type="number" id="addDeposit" enterkeyhint="done" autocomplete="off" placeholder="0.00" step="0.01" min="0" inputmode="decimal" style="color: #10b981; font-weight: bold;">
             </div>
             <div>
-              <label class="lbl" for="addWithdraw">ถอน (บาท)</label>
+              <label class="lbl" for="addWithdraw">จ่าย (บาท)</label>
               <input type="number" id="addWithdraw" enterkeyhint="done" autocomplete="off" placeholder="0.00" step="0.01" min="0" inputmode="decimal" style="color: #ef4444; font-weight: bold;">
+            </div>
+            <div>
+              <label class="lbl" for="addNote">หมายเหตุ</label>
+              <input type="text" id="addNote" placeholder="ระบุหมายเหตุ..." autocomplete="off">
             </div>
           </div>
         </div>
@@ -587,9 +602,10 @@
             <tr>
               <th class="c-date">วันที่</th>
               <th class="num c-carry">ยอด<br>ยกมา</th>
-              <th class="num">ฝาก</th>
-              <th class="num">ถอน</th>
+              <th class="num">รับ</th>
+              <th class="num">จ่าย</th>
               <th class="num">คงเหลือ</th>
+              <th class="c-note">หมายเหตุ</th>
               <th>จัดการ</th>
             </tr>
           </thead>
@@ -631,7 +647,6 @@
   </div>
 </div>
 
-<!-- หน้าต่างเพิ่มทะเบียน: พิมพ์ชื่อแล้วกด Enter -->
 <div id="regModal" class="modal hidden" onmousedown="if(event.target===this)closeAddReg()">
   <div class="modal-box" role="dialog" aria-modal="true" aria-label="เพิ่มทะเบียนใหม่">
     <div class="modal-head">
@@ -645,9 +660,6 @@
 </div>
 
 <script>
-/* ===== ตั้งค่า =====
-   API_URL : วาง URL (ลงท้าย /exec) ของ Apps Script ที่ Deploy จาก Code.gs
-   AUTO_ADVANCE : true = บันทึกสำเร็จแล้วเลื่อนไปทะเบียนถัดไปอัตโนมัติ, false = อยู่ที่ทะเบียนเดิม */
 const API_URL = 'https://script.google.com/macros/s/AKfycbxZEXku9m-bcl2eAB21izMVChe0jUYtXIkjufW9Qy4FPiuD2qO-KogEgibj1B0aMrwf/exec';
 const AUTO_ADVANCE = true;
 function isMobile(){return window.matchMedia('(max-width:700px)').matches;}
@@ -723,7 +735,6 @@ function Wheel(el,onChange){
     sc.scrollTo({top:Number(t.dataset.i)*ih(),behavior:'smooth'});
   });
 
-  /* ลากด้วยเมาส์บนคอมพิวเตอร์ */
   sc.addEventListener('mousedown',function(e){
     dragging=true;moved=false;sy=e.clientY;st=sc.scrollTop;
     sc.style.scrollSnapType='none';
@@ -903,7 +914,6 @@ function onRegChange(){
   loadTransactions();
 }
 
-/* บันทึกสำเร็จ -> ไปทะเบียนถัดไป และหมุนวงล้อตาม (ปิดได้ที่ AUTO_ADVANCE) */
 function advanceNext(){
   if(!AUTO_ADVANCE||registers.length<2)return;
   const idx=registers.indexOf(currentTabName);
@@ -927,7 +937,6 @@ function applyRegisters(d){
   if(!(prev&&$('regSelect').value===prev))onRegChange();
 }
 
-/* ===================== เพิ่มทะเบียน ===================== */
 let regBusy=false;
 function openAddReg(){
   regBusy=false;
@@ -994,7 +1003,7 @@ function renderTransactions(){
 
   tbody.innerHTML='';
   if(!txCache.length){
-    tbody.innerHTML='<tr><td class="empty" colspan="6" style="text-align:center;padding:20px;color:#94a3b8">ยังไม่มีรายการ</td></tr>';
+    tbody.innerHTML='<tr><td class="empty" colspan="7" style="text-align:center;padding:20px;color:#94a3b8">ยังไม่มีรายการ</td></tr>';
     fitTable();
     return;
   }
@@ -1010,6 +1019,7 @@ function renderTransactions(){
       '<td class="num" style="color:#0f9d6b; font-weight:600">'+(tx.deposit?fmt(tx.deposit):'-')+'</td>'+
       '<td class="num" style="color:#c8364d; font-weight:600">'+(tx.withdraw?fmt(tx.withdraw):'-')+'</td>'+
       '<td class="num" style="color:#0f172a; font-weight:700">'+fmt(tx.balance)+'</td>'+
+      '<td class="c-note" title="'+esc(tx.note||'')+'">'+esc(tx.note||'-')+'</td>'+
       '<td style="white-space:nowrap">'+(tx.pending?ico('clock','spin'):
         '<div class="acts">'+
         '<button class="icon-btn btn-fb" title="แก้ไข" aria-label="แก้ไข" onclick="editTx('+Number(tx.rowIndex)+')">'+ico('edit')+'</button>'+
@@ -1092,7 +1102,6 @@ function shortDate(d){
 function primeSpeech(){
   try{if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}}catch(e){}
 }
-/* เลือกเสียงไทยในเครื่องที่ดีที่สุด (Premium/Enhanced/Neural/Google มาก่อน) */
 function bestThaiVoice(){
   if(!window.speechSynthesis)return null;
   const th=speechSynthesis.getVoices().filter(function(v){return /^th/i.test(v.lang);});
@@ -1116,7 +1125,6 @@ function speakLocal(text){
     speechSynthesis.speak(u);
   }catch(e){}
 }
-/* เสียงคนจริง: ใช้เสียงอ่านภาษาไทยออนไลน์ก่อน ถ้าไม่ได้ค่อยใช้เสียงในเครื่อง */
 let speakChain=Promise.resolve();
 function speak(text){
   if(!text)return;
@@ -1154,6 +1162,7 @@ function resetForm(keepStatus){
   $('addDate').value=todayStr();
   $('addDeposit').value='';
   $('addWithdraw').value='';
+  $('addNote').value='';
   setFormMode(false);
   $('cancelEditBtn').classList.add('hidden');
   $('formBox').classList.remove('editing');
@@ -1167,6 +1176,7 @@ function editTx(rowIndex){
   $('addDate').value=/^\d{4}-\d{2}-\d{2}$/.test(tx.date)?tx.date:'';
   $('addDeposit').value=tx.deposit||'';
   $('addWithdraw').value=tx.withdraw||'';
+  $('addNote').value=tx.note||'';
   setFormMode(true,tx.date);
   $('cancelEditBtn').classList.remove('hidden');
   $('formBox').classList.add('editing');
@@ -1187,7 +1197,7 @@ function applyLocal(kind,row,rowIndex){
   const base=txCache.length?(Number(txCache[0].carry)||0):0;
   if(kind!=='add')txCache=txCache.filter(function(t){return t.rowIndex!==rowIndex;});
   if(kind!=='delete'){
-    const nt={rowIndex:-1,date:row.date,deposit:row.deposit,withdraw:row.withdraw,pending:true};
+    const nt={rowIndex:-1,date:row.date,deposit:row.deposit,withdraw:row.withdraw,note:row.note,pending:true};
     let i=txCache.length;
     while(i>0&&String(txCache[i-1].date)>String(nt.date))i--;
     txCache.splice(i,0,nt);
@@ -1196,7 +1206,6 @@ function applyLocal(kind,row,rowIndex){
   renderTransactions();
 }
 
-/* advance=true : เมื่อบันทึกสำเร็จให้เลื่อนไปทะเบียนถัดไป */
 function runOp(tab,params,msg,advance,say){
   let fin=false;
   const end=function(){if(!fin){fin=true;pendingOps--;}};
@@ -1256,6 +1265,7 @@ function saveTransaction(){
   const date=$('addDate').value;
   const deposit=num($('addDeposit').value);
   const withdraw=num($('addWithdraw').value);
+  const note=$('addNote').value.trim();
   if(!date&&!isEdit){setStatus('กรุณาระบุวันที่','err');return;}
   if(!deposit&&!withdraw){setStatus('กรอกยอดเงินอย่างน้อย 1 ช่อง แล้วกด Enter','err');try{$('addDeposit').focus();}catch(e){}return;}
   if(deposit<0||withdraw<0)return alert('ยอดเงินต้องไม่ติดลบ');
@@ -1263,15 +1273,15 @@ function saveTransaction(){
   const tab=currentTabName;
   const old=isEdit?txCache.find(function(t){return t.rowIndex===editingRow;}):null;
   const params={action:isEdit?'updateTransaction':'addTransaction',tabName:tab,date:date,
-                deposit:deposit,withdraw:withdraw};
+                deposit:deposit,withdraw:withdraw,note:note};
   if(isEdit){params.rowIndex=editingRow;params.oldDate=old?old.date:'';}
 
   applyLocal(isEdit?'edit':'add',
-    {date:date||(old&&old.date)||todayStr(),deposit:deposit,withdraw:withdraw},
+    {date:date||(old&&old.date)||todayStr(),deposit:deposit,withdraw:withdraw,note:note},
     editingRow);
   const parts=[];
-  if(deposit)parts.push('ฝาก '+deposit+' บาท');
-  if(withdraw)parts.push('ถอน '+withdraw+' บาท');
+  if(deposit)parts.push('รับ '+deposit+' บาท');
+  if(withdraw)parts.push('จ่าย '+withdraw+' บาท');
   const say=currentTabName+' '+(isEdit?'แก้ไข ':'')+parts.join(' ');
   primeSpeech();
   resetForm(true);
@@ -1282,7 +1292,7 @@ function saveTransaction(){
 function deleteTx(rowIndex){
   const tx=txCache.find(function(t){return t.rowIndex===rowIndex;});
   if(!tx)return;
-  const detail='\n\nวันที่ '+tx.date+'\nฝาก '+fmt(tx.deposit)+' / ถอน '+fmt(tx.withdraw);
+  const detail='\n\nวันที่ '+tx.date+'\nรับ '+fmt(tx.deposit)+' / จ่าย '+fmt(tx.withdraw);
   if(!confirm('ยืนยันการลบรายการนี้?'+detail+'\n\nลบแล้วกู้คืนจากหน้านี้ไม่ได้ และยอดคงเหลือของรายการถัดไปจะถูกคำนวณใหม่'))return;
   const tab=currentTabName;
   applyLocal('delete',null,rowIndex);
@@ -1297,7 +1307,7 @@ window.addEventListener('DOMContentLoaded',function(){
     const el=$(id);
     el.setAttribute('autocorrect','off');el.setAttribute('autocapitalize','none');
   });
-  ['addDate','addDeposit','addWithdraw'].forEach(function(id){
+  ['addDate','addDeposit','addWithdraw','addNote'].forEach(function(id){
     $(id).addEventListener('keydown',function(e){
       if(e.key==='Enter'){e.preventDefault();saveTransaction();}
     });
