@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>สมุดทะเบียน</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0f1a33; --ink-2:#1f2d4d; --slate:#51607f; --mute:#7384a6;
+    --line:#dde4f3; --line-2:#eaeff9; --cream:#f5f8fe;
+    --acc:#3b63d9; --acc-deep:#1e3f9e; --acc-soft:#9db6f2;
+    --pos:#0f9d6b; --neg:#c0392b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Inter','Sarabun',-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;
+    background:radial-gradient(1100px 480px at 50% -140px,rgba(59,99,217,.14),transparent 70%),linear-gradient(180deg,#fbfcff 0%,#eaf0fb 100%);
+    background-attachment:fixed;min-height:100vh;padding:16px;color:var(--ink);
+  }
+  .container{max-width:1200px;margin:0 auto}
+  .card{
+    background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;margin-bottom:16px;
+    box-shadow:0 1px 2px rgba(30,50,110,.05),0 10px 30px rgba(47,85,201,.12);
+  }
+  .ico{width:1.15em;height:1.15em;fill:currentColor;flex-shrink:0;display:inline-block;vertical-align:-0.2em}
+  .app-icon{
+    display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:12px;
+    background:linear-gradient(135deg,#6f93f0 0%,#3b63d9 55%,#1e3f9e 100%);color:#fff;flex-shrink:0;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),0 6px 14px rgba(47,85,201,.35);
+  }
+  .app-icon .ico{width:22px;height:22px;vertical-align:0}
+  h1{display:flex;align-items:center;gap:12px;font-size:1.35rem;color:var(--ink);margin-bottom:8px;font-weight:600}
+  .sub{color:var(--slate);margin-bottom:16px;font-size:.95rem}
+  input{
+    width:100%;padding:12px 14px;border:1px solid #d3dcf0;border-radius:12px;font-size:1rem;margin-bottom:10px;
+    font-family:inherit;color:var(--ink);background:#fff;
+  }
+  input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 4px rgba(59,99,217,.18)}
+  button{
+    background:linear-gradient(135deg,#6f93f0 0%,#3b63d9 55%,#1e3f9e 100%);color:#fff;border:none;padding:12px 24px;
+    border-radius:12px;font-size:1rem;font-weight:600;cursor:pointer;font-family:inherit;width:100%;letter-spacing:.02em;
+    box-shadow:0 1px 2px rgba(30,50,110,.3),0 6px 14px rgba(47,85,201,.28),inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  button:hover{filter:brightness(1.05)}
+  button:disabled{opacity:.6;cursor:not-allowed}
+  .error{color:var(--neg);font-size:.9rem;margin-top:8px;min-height:20px}
+  .hidden{display:none!important}
+
+  .book-header{
+    background:linear-gradient(135deg,#f5f8fe,#e6edfb);padding:20px;border-radius:14px;margin-bottom:16px;
+    border:1px solid var(--line);border-left:6px solid var(--acc);text-align:center;
+  }
+  .book-header h2{color:var(--ink);margin-bottom:6px;font-size:1.15rem;line-height:1.4;font-weight:600}
+  .book-header p{color:var(--slate);font-size:.95rem;margin:2px 0}
+
+  .table-wrap{overflow-x:auto;overflow-y:auto;max-height:65vh;border-radius:14px;border:1px solid var(--line);margin-bottom:16px;background:#fff}
+  table{width:100%;border-collapse:collapse;font-size:.95rem;background:#fff;font-variant-numeric:tabular-nums}
+  th{
+    padding:12px 10px;text-align:left;font-weight:600;white-space:nowrap;font-size:.88rem;position:sticky;top:0;z-index:10;
+    background:var(--cream);color:var(--acc-deep);letter-spacing:.03em;border-bottom:1px solid var(--line);
+  }
+  td{padding:10px;border-bottom:1px solid var(--line-2);white-space:nowrap;font-weight:500;color:var(--ink-2)}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:hover td{background:#f5f8ff}
+  .num{text-align:right;font-weight:600}
+  .balance{font-weight:700;color:var(--ink)}
+
+  .loading{text-align:center;padding:40px;color:var(--slate)}
+  .spinner{display:inline-block;width:32px;height:32px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  @media (max-width:768px){
+    body{padding:8px}
+    .card{padding:12px}
+    table{font-size:.8rem;table-layout:fixed;width:100%}
+    th{white-space:normal;text-align:center;vertical-align:middle;padding:8px 2px;font-size:.72rem;line-height:1.2}
+    td{padding:9px 2px;text-align:center;vertical-align:middle;font-size:.8rem}
+    th:nth-child(1){width:22%}
+    th:nth-child(2){width:18%}
+    th:nth-child(3){width:19%}
+    th:nth-child(4){width:19%}
+    th:nth-child(5){width:22%}
+    .num{text-align:center!important;white-space:nowrap}
+    td:nth-child(1){white-space:nowrap}
+  }
+  @media print{
+    body{background:#fff;padding:0}
+    .card{box-shadow:none;border:none;padding:0}
+    .table-wrap{max-height:none;overflow:visible}
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></symbol>
+</svg>
+
+<div class="container">
+  <div id="loginView" class="card hidden">
+    <h1><span class="app-icon"><svg class="ico"><use href="#i-book"/></svg></span>สมุดทะเบียน</h1>
+    <p class="sub">พิมพ์ชื่อทะเบียนให้ตรงกับในระบบ</p>
+    <form id="loginForm" autocomplete="on">
+      <input id="nameInput" type="text" placeholder="ชื่อทะเบียน" autocomplete="off" required>
+      <button id="loginBtn" type="submit">ดูทะเบียน</button>
+    </form>
+    <div id="loginError" class="error"></div>
+  </div>
+
+  <div id="loadingView" class="card hidden">
+    <div class="loading"><div class="spinner"></div><p style="margin-top:12px">กำลังโหลด...</p></div>
+  </div>
+
+  <div id="dataView" class="hidden">
+    <div class="card">
+      <div class="book-header">
+        <h2 id="registerTitle">สมุดทะเบียน</h2>
+        <p id="orgName"></p>
+      </div>
+
+      <div class="table-wrap" id="tableWrap">
+        <table>
+          <thead>
+            <tr>
+              <th>วันที่</th>
+              <th class="num">ยอด<br>ยกมา</th>
+              <th class="num">ฝาก</th>
+              <th class="num">ถอน</th>
+              <th class="num">คงเหลือ</th>
+            </tr>
+          </thead>
+          <tbody id="txBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* วาง URL (ลงท้าย /exec) ของ Apps Script ที่ Deploy จาก Code.gs */
+const API_URL = 'PASTE_WEB_APP_URL_HERE';
+
+function $(id){return document.getElementById(id);}
+
+function fmt(n){
+  return (Number(n)||0).toLocaleString('th-TH',{minimumFractionDigits:0,maximumFractionDigits:2});
+}
+
+// แสดงวันที่เป็น พ.ศ. 2 หลัก
+function fmtDate(d){
+  if(!d)return '';
+  const m=String(d).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if(!m)return d;
+  const y=String(parseInt(m[1])+543).slice(-2);
+  return m[3]+'/'+m[2]+'/'+y;
+}
+
+function show(id){['loginView','loadingView','dataView'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
+function escapeHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+function loadData(name){
+  if(API_URL.indexOf('PASTE_')===0){
+    show('loginView');
+    $('loginError').textContent='ยังไม่ได้ตั้งค่า API_URL ในไฟล์ (วาง URL ของ Apps Script)';
+    return;
+  }
+  show('loadingView');
+  const callbackName='jsonp_cb_'+Math.round(1e9*Math.random());
+  const script=document.createElement('script');
+  const cleanup=function(){
+    delete window[callbackName];
+    if(script.parentNode)script.parentNode.removeChild(script);
+  };
+  window[callbackName]=function(data){
+    cleanup();
+    if(!data||!data.ok){
+      show('loginView');
+      $('loginError').textContent=(data&&data.error)||'ไม่พบข้อมูล';
+    }else{
+      renderRegister(data.data);
+      show('dataView');
+    }
+  };
+  script.src=API_URL+'?action=viewRegister&name='+encodeURIComponent(name)+'&callback='+callbackName+'&t='+Date.now();
+  script.onerror=function(){
+    cleanup();
+    show('loginView');
+    $('loginError').textContent='ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้';
+  };
+  document.body.appendChild(script);
+}
+
+function renderRegister(d){
+  $('registerTitle').textContent=d.registerName||'';
+  $('orgName').textContent=d.orgName||'';
+  $('orgName').classList.toggle('hidden',!d.orgName);
+  document.title=(d.registerName?d.registerName+' · ':'')+'สมุดทะเบียน';
+
+  const tbody=$('txBody');
+  tbody.innerHTML='';
+  if(!d.transactions||!d.transactions.length){
+    tbody.innerHTML='<tr><td colspan="5" style="text-align:center;color:#8a97b3;padding:24px">ยังไม่มีรายการ</td></tr>';
+  }else{
+    d.transactions.forEach(tx=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML=
+        '<td>'+escapeHtml(fmtDate(tx.date))+'</td>'+
+        '<td class="num">'+fmt(tx.carry)+'</td>'+
+        '<td class="num" style="color:var(--pos)">'+(tx.deposit?fmt(tx.deposit):'-')+'</td>'+
+        '<td class="num" style="color:var(--neg)">'+(tx.withdraw?fmt(tx.withdraw):'-')+'</td>'+
+        '<td class="num balance">'+fmt(tx.balance)+'</td>';
+      tbody.appendChild(tr);
+    });
+  }
+  // เลื่อนลงไปที่แถวล่าสุด
+  setTimeout(()=>{const w=$('tableWrap');if(w)w.scrollTop=w.scrollHeight;},150);
+}
+
+$('loginForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=$('nameInput').value.trim();
+  if(!name)return $('loginError').textContent='กรุณาพิมพ์ชื่อทะเบียน';
+  $('loginError').textContent='';
+  loadData(name);
+});
+
+window.addEventListener('DOMContentLoaded',()=>{
+  const nameFromUrl=new URLSearchParams(window.location.search).get('name');
+  if(nameFromUrl){loadData(nameFromUrl);}else{show('loginView');}
+});
+</script>
+</body>
+</html>
